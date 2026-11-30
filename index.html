@@ -66,9 +66,9 @@
   #boostBtn { position:absolute; right:max(16px, env(safe-area-inset-right, 0px)); bottom:calc(22px + env(safe-area-inset-bottom, 0px)); width:104px; height:104px; border-radius:50%; border:0; pointer-events:auto;
     background:radial-gradient(circle at 40% 35%, #ffe9a0, var(--accent) 55%, var(--accent-d)); box-shadow:0 6px 0 #8a5c00, 0 0 0 4px #0005; font-family:'Lilita One', sans-serif; font-size:22px; color:#4a2c00; }
   #boostBtn:disabled { filter:grayscale(1) brightness(.7); }
-  #itemBtn { position:absolute; right:calc(max(16px, env(safe-area-inset-right, 0px)) + 108px); bottom:calc(34px + env(safe-area-inset-bottom, 0px)); width:72px; height:72px; border-radius:50%; border:0; pointer-events:auto; display:grid; place-items:center; align-content:center; gap:0; touch-action:none; -webkit-tap-highlight-color:transparent;
+  #itemBtn { position:absolute; left:max(16px, env(safe-area-inset-left, 0px)); bottom:calc(28px + env(safe-area-inset-bottom, 0px)); width:84px; height:84px; border-radius:50%; border:0; pointer-events:auto; display:grid; place-items:center; align-content:center; gap:0; touch-action:none; -webkit-tap-highlight-color:transparent;
     --ic:#ff3b8d; background:radial-gradient(circle at 40% 35%, #fff 0, color-mix(in srgb, var(--ic) 55%, #fff) 18%, var(--ic) 60%, color-mix(in srgb, var(--ic) 60%, #000)); box-shadow:0 5px 0 color-mix(in srgb, var(--ic) 45%, #000), 0 0 0 4px #0005; font-family:'Lilita One', sans-serif; color:#fff; --cd:0; text-shadow:0 2px 0 #0006; }
-  #itemBtn b { font-size:30px; line-height:1; } #itemBtn small { font-size:12px; letter-spacing:.5px; margin-top:1px; }
+  #itemBtn b { font-size:34px; line-height:1; } #itemBtn small { font-size:12px; letter-spacing:.5px; margin-top:1px; }
   #itemBtn::after { content:''; position:absolute; inset:0; border-radius:50%; background:conic-gradient(#000a calc(var(--cd) * 360deg), transparent 0); pointer-events:none; }
   #itemBtn.has { animation:ihave 1s ease-in-out infinite alternate; } @keyframes ihave { to { box-shadow:0 5px 0 color-mix(in srgb, var(--ic) 45%, #000), 0 0 0 4px #fff8, 0 0 22px var(--ic); } }
   #itemBtn.ready { animation:sready .35s ease-out; } @keyframes sready { 50% { transform:scale(1.12); } }
@@ -148,14 +148,15 @@
   #count { -webkit-text-stroke:3px rgba(0, 0, 0, .2); text-shadow:0 7px 0 rgba(0, 0, 0, .4), 0 16px 30px rgba(0, 0, 0, .3); }
   .results div { background:rgba(255, 255, 255, .07); border:1px solid rgba(255, 255, 255, .06); }
 
-  /* ---- HUD layout: left zone = steering, right column = boost / charges / item, progress at the top, messages never cross the controls ---- */
+  /* ---- HUD layout: left zone = steering, left = steering + item, right = boost / charges, progress at the top, messages never cross the controls ---- */
   #arrows { gap:10px; } #arrows button { width:84px; height:84px; font-size:34px; }
   #boostBtn { width:96px; height:96px; font-size:20px; }
   #charges { width:96px; bottom:calc(126px + env(safe-area-inset-bottom, 0px)); }
-  /* narrow phone with steering arrows: the item button sits on an arc up-left of BOOST, clear of the arrows and the charge dots */
-  @media (max-width:520px) { #hud.arrowsMode #itemBtn { right:calc(max(16px, env(safe-area-inset-right, 0px)) + 92px); bottom:calc(112px + env(safe-area-inset-bottom, 0px)); width:66px; height:66px; } #hud.arrowsMode #itemBtn b { font-size:26px; } #hud.arrowsMode #charges { width:80px; right:calc(max(16px, env(safe-area-inset-right, 0px)) + 8px); } }
+  /* items on the left thumb, BOOST on the right; with steering arrows the item button sits just above them */
+  #steerHint { bottom:calc(126px + env(safe-area-inset-bottom, 0px)); }
+  #hud.arrowsMode #itemBtn { left:calc(max(14px, env(safe-area-inset-left, 0px)) + 6px); bottom:calc(112px + env(safe-area-inset-bottom, 0px)); width:72px; height:72px; } #hud.arrowsMode #itemBtn b { font-size:28px; }
   #prog { bottom:auto; top:calc(64px + env(safe-area-inset-top, 0px)); width:min(42vw, 320px); }
-  #hud.arrowsMode #steerHint { bottom:calc(114px + env(safe-area-inset-bottom, 0px)); }
+  #hud.arrowsMode #steerHint { bottom:calc(198px + env(safe-area-inset-bottom, 0px)); }
   #tip { top:calc(196px + env(safe-area-inset-top, 0px)); }
   #pop { top:34%; font-size:clamp(26px, 9vw, 44px); }
   #chase { top:calc(82px + env(safe-area-inset-top, 0px)); }
