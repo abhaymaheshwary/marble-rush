@@ -239,7 +239,7 @@
 const R = THREE, $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
 let seed = 1; const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; }, rr = (a, b) => a + rnd() * (b - a), rpick = a => a[Math.floor(rnd() * a.length)];
-const RAD = .45, G = 20, G_ALONG = 45, DRAG = .0078, ROLLR = .22, DESIGN_V = 22, WALL = 1.5;
+const RAD = .45, G = 20, G_ALONG = 40, DRAG = .0086, ROLLR = .22, DESIGN_V = 22, WALL = 1.5;
 
 /* ---------- marbles, upgrades, save ---------- */
 const SKINS = [
@@ -407,7 +407,7 @@ function updParts(dt) {
 // Per-metre arrays along the centre line. The track can grow while you play (endless mode):
 // segments are appended and integrated, and the mesh is built in chunks a little behind the generated end.
 let T = null;
-function width(feat) { return feat === 'pipe' ? 11 : feat === 'loop' || feat === 'loopin' || feat === 'loopout' ? 4.6 : feat === 'funnel' ? 3.6 : feat === 'open' ? 3.6 : feat === 'pegs' || feat === 'split' || feat === 'bumpers' ? 8.6 : feat === 'spin' ? 7 : 6; }
+function width(feat) { return feat === 'pipe' ? 8.6 : feat === 'loop' || feat === 'loopin' || feat === 'loopout' ? 4.6 : feat === 'funnel' ? 3.6 : feat === 'open' ? 3.6 : feat === 'pegs' || feat === 'split' || feat === 'bumpers' ? 8.6 : feat === 'spin' ? 7 : 6; }
 function newTrack(seedV, endless) {
   if (T && T.chunks) { for (const c of T.chunks) disposeChunk(c); T.chunks = []; }   // the old track's meshes must go, or it lingers in the sky
   seed = seedV;
@@ -435,9 +435,9 @@ function recipe(t, d) {
   // set pieces: a glass tunnel ringed with lights, and a big jump launched off a steep drop
   if (t === 'tube') { const s = rnd() < .5 ? -1 : 1; push('straight', 6, { pitch:-.14 }); push('curve', Math.round(rr(54, 66)), { turn:s * rr(.5, 1.1), pitch:-.15, feat:'tube' }); push('straight', 4, { pitch:-.14 }); }
   // more set pieces: a corkscrew that rolls the floor side to side, a deep half-pipe through two bends, and a loop-the-loop
-  if (t === 'twist') push('straight', 48, { pitch:-.13, feat:'twist', intro:'CORKSCREW!' });
-  if (t === 'halfpipe') { const s = rnd() < .5 ? -1 : 1; push('straight', 10, { pitch:-.14, feat:'pipe', intro:'HALF-PIPE!' }); push('curve', 34, { turn:s * 1.2, pitch:-.13, feat:'pipe' }); push('curve', 34, { turn:-s * 1.4, pitch:-.13, feat:'pipe' }); push('straight', 8, { pitch:-.14, feat:'pipe' }); }
-  if (t === 'loop') { push('straight', 16, { pitch:-.16, feat:'loopin', intro:'LOOP-THE-LOOP!' }); push('straight', 44, { pitch:-.02, feat:'loop', sc:.2 }); push('straight', 14, { pitch:-.08, feat:'loopout' }); }
+  if (t === 'twist') push('straight', 44, { pitch:-.18, feat:'twist', intro:'CORKSCREW!' });
+  if (t === 'halfpipe') { const s = rnd() < .5 ? -1 : 1; push('straight', 10, { pitch:-.2, feat:'pipe', intro:'HALF-PIPE!' }); push('curve', 28, { turn:s * 1.5, pitch:-.2, feat:'pipe' }); push('curve', 28, { turn:-s * 1.7, pitch:-.2, feat:'pipe' }); push('straight', 8, { pitch:-.18, feat:'pipe' }); }
+  if (t === 'loop') { push('straight', 12, { pitch:-.16, feat:'loopin', intro:'LOOP-THE-LOOP!' }); push('straight', 34, { pitch:-.02, feat:'loop', sc:.2 }); push('straight', 12, { pitch:-.08, feat:'loopout' }); }
   if (t === 'bigjump') { push('straight', 22, { pitch:-.42, feat:'drop' }); push('straight', 12, { pitch:.12, feat:'lip' }); push('straight', 15, { pitch:-.52, feat:'gap', big:1 }); push('straight', 26, { pitch:-.3, feat:'land' }); }
   return out;
 }
@@ -471,17 +471,17 @@ function addSeg(type, n, o, place = true) {
   const sg = Object.assign({ type, n, a:T.N }, o), g = T.gen, { X, Y, Z, H, P, Kr, W, WF, F, gap } = T; T.segs.push(sg);
   let i = T.N;
   for (let k = 0; k < n; k++, i++) {
-    const k1 = type === 'curve' ? sg.turn / n : 0; g.h += k1; g.pitch = lerp(g.pitch, sg.pitch, sg.feat === 'gap' || sg.feat === 'lip' ? .5 : sg.feat === 'waves' ? .22 : .12); g.w = lerp(g.w, width(sg.feat), .15); g.wf = lerp(g.wf, sg.feat === 'open' ? .15 : sg.feat === 'pipe' ? 2.1 : 1, .25);
+    const k1 = type === 'curve' ? sg.turn / n : 0; g.h += k1; g.pitch = lerp(g.pitch, sg.pitch, sg.feat === 'gap' || sg.feat === 'lip' ? .5 : sg.feat === 'waves' ? .22 : .12); g.w = lerp(g.w, width(sg.feat), .15); g.wf = lerp(g.wf, sg.feat === 'open' ? .15 : sg.feat === 'pipe' ? 1.75 : 1, .25);
     H[i] = g.h; Kr[i] = k1; P[i] = g.pitch; W[i] = g.w; WF[i] = g.wf; F[i] = sg.feat || ''; gap[i] = sg.feat === 'gap';
     const sc = sg.sc || 1;   // a loop packs its metres into a short footprint; tpos bends them up and over
     X[i + 1] = X[i] + Math.sin(g.h) * Math.cos(g.pitch) * sc; Z[i + 1] = Z[i] - Math.cos(g.h) * Math.cos(g.pitch) * sc; Y[i + 1] = Y[i] + Math.sin(g.pitch) * sc; }
   T.N = i; H[i] = g.h; Kr[i] = 0; P[i] = g.pitch; W[i] = g.w; WF[i] = g.wf; F[i] = F[i - 1] || ''; gap[i] = false;
   // smooth curvature a little so banking doesn't snap (only the metres near the new piece can change)
-  for (let j = Math.max(0, sg.a - 5); j <= T.N; j++) { let a = 0; for (let q = -4; q <= 4; q++) a += Kr[clamp(j + q, 0, T.N)]; T.K[j] = a / 9; T.bank[j] = clamp(Math.atan(T.K[j] * DESIGN_V * DESIGN_V / G), -.62, .62); }
+  for (let j = Math.max(0, sg.a - 5); j <= T.N; j++) { let a = 0; for (let q = -4; q <= 4; q++) a += Kr[clamp(j + q, 0, T.N)]; T.K[j] = a / 9; T.bank[j] = clamp(Math.atan(T.K[j] * DESIGN_V * DESIGN_V / G), -.62, .62) * (T.F[j] === 'pipe' ? .1 : 1); }   // the half-pipe is barely banked, so the bends throw you up the walls
   if (sg.feat === 'twist') for (let k = 0; k <= sg.n; k++) T.bank[sg.a + k] = twistBank(k / sg.n);   // corkscrew: the floor rolls one way, then the other
   if (place) placeFeatures(sg);
 }
-const twistBank = u => .6 * Math.sin(u * Math.PI * 3) * Math.min(1, u * 5, (1 - u) * 5);
+const twistBank = u => .85 * Math.sin(u * Math.PI * 3) * Math.min(1, u * 5, (1 - u) * 5);
 function placeFeatures(sg) {
   const a = sg.a, b = a + sg.n;
   if (sg.feat === 'pegs') for (let r = 0; r < 5; r++) { const sp = a + 8 + r * 6, cnt = r % 2 ? 4 : 3; for (let q = 0; q < cnt; q++) T.pegs.push({ s:sp, x:(q - (cnt - 1) / 2) * 1.9, r:.28 }); }
@@ -500,8 +500,9 @@ function placeFeatures(sg) {
   if (sg.feat === 'waves' && sg.pitch > 0) for (let q = 0; q < 3; q++) T.coins.push({ s:a + 3 + q * 3, x:(rnd() < .5 ? -1 : 1) * (q === 1 ? 1.3 : 0), got:{} });
   if (sg.feat === 'drop' || sg.feat === 'land') for (let q = 0; q < 5; q++) T.coins.push({ s:a + 4 + q * 3, x:rpick([-1.5, 0, 1.5]), got:{} });
   if (sg.intro) T.setp.push({ s:a, name:sg.intro });
-  if (sg.feat === 'loop') { const dx = T.X[b] - T.X[a], dz = T.Z[b] - T.Z[a], k = Math.hypot(dx, dz) / (2 * Math.PI); T.loops.push({ a, b, h:T.H[a], k, R:sg.n / (2 * Math.PI) * .97, D:6.4 }); for (let q = 0; q < 9; q++) T.coins.push({ s:a + 4 + q * 4.4, x:0, got:{} }); }
-  if (sg.feat === 'pipe' && sg.type === 'curve') for (let q = 0; q < 6; q++) T.coins.push({ s:a + 12 + q * 3.5, x:-Math.sign(sg.turn) * 3.6, got:{} });
+  if (sg.feat === 'loop') { const dx = T.X[b] - T.X[a], dz = T.Z[b] - T.Z[a], k = Math.hypot(dx, dz) / (2 * Math.PI); T.loops.push({ a, b, h:T.H[a], k, R:sg.n / (2 * Math.PI) * .97, D:6.4 }); for (let q = 0; q < 8; q++) T.coins.push({ s:a + 3 + q * (sg.n - 6) / 7, x:0, got:{} }); }
+  if (sg.feat === 'pipe' && sg.type === 'curve') for (let q = 0; q < 6; q++) T.coins.push({ s:a + 9 + q * 3, x:-Math.sign(sg.turn) * 2.9, got:{} });
+  if (sg.intro === 'HALF-PIPE!' || sg.intro === 'CORKSCREW!') T.pads.push({ s:a + 3, x:0, len:2.4 });   // launch into the set piece
   if (sg.feat === 'twist') for (let q = 0; q < 8; q++) { const s = a + 6 + q * 4.5, bk = twistBank((s - a) / sg.n); T.coins.push({ s, x:Math.sign(bk) * 1.5, got:{} }); }
   if (sg.feat === 'open') { const ph = rr(0, 6); for (let s = a + 6; s < b - 4; s += 2.5) T.coins.push({ s, x:Math.sin(ph + s * .12) * .9, got:{} }); }
   // power-ups float over some plain bends (their own hash, so race tracks keep the same layout)
@@ -600,14 +601,14 @@ function meshUpTo(to) {
   const band = s => new R.Color(themeAt(s).pal[Math.floor(s / 60) % 6]), colOf = s => { const k = s % 60; return k < 54 ? band(s) : band(s).lerp(band(s + 6), (k - 54) / 6); };   // bands blend over 6 m
   for (let s = a, row = 0; s <= b; s++, row++) {
     const w = tget(T.W, s) / 2, base = colOf(s), g = T.gap[ti(s)], wf = tget(T.WF, s), open = wf < .6;
-    const dark = base.clone().multiplyScalar(.52), belly = base.clone().multiplyScalar(.3), rim = open && Math.floor(s / 2) % 2 ? hazard : white, stripe = Math.floor(s / 3) % 2;
+    const inLp = T.F[ti(s)] === 'loop' || T.F[ti(s)] === 'loopin' || T.F[ti(s)] === 'loopout', dep = T.F[ti(s)] === 'loop' ? .38 : .85, dark = inLp ? base.clone().lerp(white, .3) : base.clone().multiplyScalar(.52), belly = inLp ? base.clone().lerp(white, .15).multiplyScalar(.8) : base.clone().multiplyScalar(.3), rim = open && Math.floor(s / 2) % 2 ? hazard : white, stripe = Math.floor(s / 3) % 2;
     const topL = floorY(s, -(w + .3)) + .5 * wf + .06, topR = floorY(s, w + .3) + .5 * wf + .06;
-    const pts = [[-w * .5, floorY(s, -w * .5) - .85, belly], [-(w + .72), topL - .8, dark], [-(w + .72), topL - .06, rim], [-(w + .44), topL, rim]];
+    const pts = [[-w * .5, floorY(s, -w * .5) - dep, belly], [-(w + .72), topL - Math.min(.8, dep), dark], [-(w + .72), topL - .06, rim], [-(w + .44), topL, rim]];
     for (let j = 0; j < NX; j++) { const u = (j / (NX - 1)) * 2 - 1, x = u * (w + .3), au = Math.abs(u);
       const c = au > .92 ? base.clone().lerp(white, .55) : base.clone().lerp(white, au < .55 ? .06 : 0).multiplyScalar(au < .55 ? 1 : .9); if (stripe && au <= .92) c.multiplyScalar(.9); pts.push([x, floorY(s, x), c]); }
-    pts.push([w + .44, topR, rim], [w + .72, topR - .06, rim], [w + .72, topR - .8, dark], [w * .5, floorY(s, w * .5) - .85, belly], [-w * .5, floorY(s, -w * .5) - .85, belly]);
+    pts.push([w + .44, topR, rim], [w + .72, topR - .06, rim], [w + .72, topR - Math.min(.8, dep), dark], [w * .5, floorY(s, w * .5) - dep, belly], [-w * .5, floorY(s, -w * .5) - dep, belly]);
     NP = pts.length; for (const [x, y, c] of pts) { const q = tpos(s, x, y); P.push(q.x, q.y, q.z); C.push(c.r, c.g, c.b); UV.push(.5 + x / (2 * (w + .72)), s / 6); }
-    { const glow = open && Math.floor(s / 2) % 2 ? hazard : base.clone().lerp(white, .45), rr = RP.length / 3; for (const [x0, x1, ty] of [[-(w + .66), -(w + .5), topL], [w + .5, w + .66, topR]]) for (const x of [x0, x1]) { const q = tpos(s, x, ty + .025); RP.push(q.x, q.y, q.z); RC.push(glow.r, glow.g, glow.b); }
+    { const glow = open && Math.floor(s / 2) % 2 ? hazard : inLp ? new R.Color(Math.floor(s / 2) % 2 ? '#ffd23f' : '#36f0ff') : base.clone().lerp(white, .45), rr = RP.length / 3; for (const [x0, x1, ty] of [[-(w + .66), -(w + .5), topL], [w + .5, w + .66, topR]]) for (const x of [x0, x1]) { const q = tpos(s, x, ty + .025); RP.push(q.x, q.y, q.z); RC.push(glow.r, glow.g, glow.b); }
       if (row > 0 && !T.gap[ti(s - 1)] && !g) { const p0 = rr - 4; for (const o of [0, 2]) RI.push(p0 + o, rr + o, p0 + o + 1, p0 + o + 1, rr + o, rr + o + 1); } }
     if (row > 0 && !T.gap[ti(s - 1)] && !g) { const r0 = (row - 1) * NP, r1 = row * NP; for (let j = 0; j < NP - 1; j++) I.push(r0 + j, r1 + j, r0 + j + 1, r0 + j + 1, r1 + j, r1 + j + 1); } }
   const geo = new R.BufferGeometry(); geo.setAttribute('position', new R.Float32BufferAttribute(P, 3)); geo.setAttribute('color', new R.Float32BufferAttribute(C, 3)); geo.setAttribute('uv', new R.Float32BufferAttribute(UV, 2)); geo.setIndex(I); geo.computeVertexNormals();
@@ -1103,11 +1104,11 @@ function physics(r, dt) {
   if (r.stunT > 0 && Math.random() < .4 && (r.me || Math.abs(r.s - me.s) < 20)) trail(r.mesh.position.clone().add(new R.Vector3(0, .55, 0)), '#ffe14d', .3);   // dazed sparkles
   // along the track: gravity down the slope, rolling resistance, air drag, boosts
   let a = -G_ALONG * Math.sin(pitch) - ROLLR - DRAG * r.v * Math.abs(r.v);
-  if (r.boostT > 0) { r.boostT -= dt; a += (r.me ? 32 * (1 + .15 * save.up.power) : 32); }
+  if (r.boostT > 0) { r.boostT -= dt; a += (r.me ? 28 * (1 + .15 * save.up.power) : 28); }
   if (!r.me && state === 'race' && !r.fin) { const gapToMe = r.s - me.s; a += (r.boss ? clamp(-gapToMe * .07, -2, 6) : clamp(-gapToMe * .12, -6, 5)) + (r.skill - 1) * 10; }   // keep the pack close
   if (mode === 'endless') a += clamp(r.s / 3000, 0, 1) * 5;   // endless: it slowly gets faster
-  if (r.rocketT > 0) a += r.me ? 38 : 30;
-  if (T.F[i] === 'loop') { const lp = loopAt(s); if (lp) { a -= 9 * Math.sin((s - lp.a) / (lp.b - lp.a) * Math.PI * 2); r.v = Math.max(r.v, 19); } }
+  if (r.rocketT > 0) a += r.me ? 34 : 27;
+  if (T.F[i] === 'loop') { const lp = loopAt(s); if (lp) { a = Math.max(a, 3); r.v = Math.max(r.v, 25); } }   // the loop is a quick, fast ride
   const ice = !!themeAt(s).ice;
   r.v = Math.max(4, r.v + a * dt);
   // across the track: the U-floor and bank pull to the middle, the bend pushes outwards, the player steers
@@ -1121,6 +1122,7 @@ function physics(r, dt) {
     if (r.stunT <= 0) ax += clamp((tx - r.x) * 6 - r.vx * 2.5, -18, 18); }
   r.vx += ax * dt; r.vx *= Math.pow(r.stunT > 0 ? .7 : ice ? .65 : .25, dt);   // ice: you keep sliding sideways
   r.x += r.vx * dt;
+  if (T.F[i] === 'loop' && loopAt(s)) { r.x *= Math.pow(.03, dt); r.vx *= Math.pow(.001, dt); }   // on rails round the loop
   // open rails (endless): barely any walls. Roll past the edge and you fall
   if (T.WF[i] < .6) { if (!r.air && Math.abs(r.x) > w + .15 && r.lastHitT > 0 && !r.me) { knockOut(r); return; } if (!r.air && Math.abs(r.x) > w + .15) { r.out = 1.4; r.resS = r.s + 6; r.air = true; if (r.me) { pop('OFF THE EDGE!', '#ff8a8a', 1.4); SFX.air(); fell(r); } } }
   // walls and the split divider
@@ -1216,12 +1218,13 @@ function rollItem(r) { const n = racers.length, pos = ranking().indexOf(r) + 1;
   let tot = 0; for (const k in tab) if (ok(k)) tot += tab[k]; let v = Math.random() * tot; for (const k in tab) if (ok(k) && (v -= tab[k]) <= 0) return k; return 'firework'; }
 // the racer ahead you'd most likely hit (close, and nearly in line); a boulder if no rival is ahead
 function pickTarget(o, skip) { let best = null, bd = 1e9;
-  for (const r of racers) { if (r === o || r.out > 0 || r.fin || (skip && skip.includes(r))) continue; const ds = r.s - o.s; if (ds < 1 || ds > 60) continue; const d = ds + Math.abs(r.x - o.x) * 3; if (d < bd) { bd = d; best = r; } }
+  for (const r of racers) { if (r === o || r.out > 0 || r.fin || (skip && skip.includes(r))) continue; const ds = r.s - o.s; if (ds < 1 || ds > (o.me ? 90 : 60)) continue; const d = ds + Math.abs(r.x - o.x) * 3; if (d < bd) { bd = d; best = r; } }
+  if (!best && o.me) for (const r of racers) { if (r === o || r.out > 0 || r.fin) continue; const ds = o.s - r.s; if (ds > 1 && ds < 45 && ds < bd) { bd = ds; best = r; } }   // leading? it turns round and hits whoever is chasing you
   if (!best) for (const t of traffic) { if (t.dead) continue; const ds = t.s - o.s; if (ds > 1 && ds < 60 && ds < bd) { bd = ds; best = t; } } return best; }
 const rkBody = new R.CylinderGeometry(.08, .1, .55, 8), rkTip = new R.ConeGeometry(.11, .24, 8);
 function fireRocket(o, target) { const col = FW_COLS[Math.floor(Math.random() * FW_COLS.length)], g = new R.Group(), b = new R.Mesh(rkBody, glowMat(col)), tp = new R.Mesh(rkTip, glowMat('#ffffff'));
   b.rotation.x = -Math.PI / 2; tp.rotation.x = -Math.PI / 2; tp.position.z = -.38; g.add(b, tp); scene.add(g);
-  rockets.push({ owner:o, target, s:o.s + .9, x:o.x, y:o.y + .15, v:Math.max(o.v + 24, 42), life:2.4, col, mesh:g });
+  rockets.push({ owner:o, target, s:o.s + .9, x:o.x, y:o.y + .15, v:Math.max(o.v + 24, 42), life:o.me ? 3.2 : 2.4, col, mesh:g });
   if (Math.abs(o.s - me.s) < 40) SFX.launch(); if (o.me) shake = Math.max(shake, .08); }
 function fwBurst(pos, col) { const c1 = new R.Color(col), c2 = new R.Color(FW_COLS[Math.floor(Math.random() * FW_COLS.length)]);
   for (let k = 0; k < 46; k++) { const u = Math.random() * 2 - 1, a = Math.random() * 6.283, s = Math.sqrt(1 - u * u), sp = 6 + Math.random() * 3;
@@ -1231,9 +1234,9 @@ function explode(k) { k.dead = true; fwBurst(k.mesh.position, k.col); if (Math.a
 // a hit from any item: knocked sideways and slowed; slammed into a wall while dazed = knocked out (same rule as before)
 function hitRacer(att, vic, dir, how) { if (!vic.shield) { vic.flashT = .4; burst(vic.mesh.position, how === 'grease' ? '#b49bff' : '#ffffff', 12, 7, .4); }
   if (vic.shield) { vic.shield = false; if (vic.me) { renderPowers(); pop('🛡️ BLOCKED!', '#36d8ff', .9); } else if (att && att.me) pop('BLOCKED BY A SHIELD', '#36d8ff', .7); burst(vic.mesh.position, '#36d8ff', 20, 6); SFX.clack(8); return; }
-  vic.vx = dir * (vic.me ? (att && att.boss ? 14 : 11) : vic.boss ? 9 : how === 'shock' ? 15 : 17); vic.v *= how === 'grease' ? .7 : .75; vic.stunT = how === 'grease' ? 1.1 : .9; vic.lastHit = att; vic.lastHitT = 1.6;
+  const big = att && att.me && how === 'firework'; vic.vx = dir * (vic.me ? (att && att.boss ? 14 : 11) : vic.boss ? (big ? 12 : 9) : how === 'shock' ? 15 : big ? 21 : 17); vic.v *= how === 'grease' ? .7 : big ? .6 : .75; vic.stunT = how === 'grease' ? 1.1 : big ? 1.25 : .9; if (big) { fwBurst(vic.mesh.position, '#ffd23f'); } vic.lastHit = att; vic.lastHitT = 1.6;
   if (how === 'grease' && Math.abs(vic.s - me.s) < 30) SFX.slip();
-  if (att && att.me) { comboAdd(2); mission('smash'); me.smashes++; pop(how === 'grease' ? 'THEY SLIPPED! 🛢️' : how === 'shock' ? 'ZAPPED! ⚡' : 'DIRECT HIT! 🎆', '#ff4f6d', .7); shake = Math.max(shake, .2); buzz(25); }
+  if (att && att.me) { comboAdd(2); mission('smash'); me.smashes++; pop(how === 'grease' ? 'THEY SLIPPED! 🛢️' : how === 'shock' ? 'ZAPPED! ⚡' : 'DIRECT HIT! 🎆', '#ff4f6d', .7); shake = Math.max(shake, how === 'firework' ? .32 : .2); buzz(how === 'firework' ? [30, 20, 30] : 25); if (how === 'firework') slowmo = Math.min(slowmo, .55); }
   if (vic.me) { shake = Math.max(shake, .45); buzz([40, 30, 40]); comboBreak(); pop(how === 'grease' ? 'YOU SLIPPED! 🛢️' : 'HIT BY ' + (att ? att.name.replace('👑 ', '').toUpperCase() : 'A FIREWORK') + '!', '#ff8a8a', .9); }
 }
 const slickGeo = new R.CircleGeometry(1, 22), slickMat = new R.MeshStandardMaterial({ color:'#17121f', roughness:.08, metalness:.7, envMap:envTex, envMapIntensity:1.2 });
@@ -1276,11 +1279,14 @@ function updItems(dt) {
       if (r.boss && state === 'race' && raceT > 4 && !r.item && !r.fin && (r.bossT = (r.bossT || 8) - dt) <= 0) { r.bossT = 10 - 3 * lvd; r.item = 'firework'; r.useT = 0; } }
     if (r.volley > 0 && (r.volleyT -= dt) <= 0) { const tg = pickTarget(r, r.volleyHit); fireRocket(r, tg); if (tg) r.volleyHit.push(tg); r.volley--; r.volleyT = .2; } }
   // fireworks in flight: they home in gently (more gently on you), so a quick swerve dodges them
-  for (const k of rockets) { if (k.dead) continue; k.life -= dt; k.s += k.v * dt; const tg = k.target && !k.target.dead && !(k.target.out > 0) ? k.target : null;
-    if (tg) { const hk = tg.me ? 4.5 : 8; k.x += clamp(tg.x - k.x, -hk * dt, hk * dt); } const w = tget(T.W, k.s) / 2; k.x = clamp(k.x, -w, w);
+  for (const k of rockets) { if (k.dead) continue; k.life -= dt; let tg = k.target && !k.target.dead && !(k.target.out > 0) && !k.target.fin ? k.target : null;
+    if (!tg && k.owner.me && k.target !== undefined) { tg = k.target = pickTarget({ s:k.s, x:k.x, me:true }, [k.owner]); }   // lost its target: find the next one
+    if (tg && k.owner.me) { const dir = Math.sign(tg.s - k.s) || 1; k.v = (tg.v || 0) + 30 * dir; k.back = dir < 0; }   // yours close in at a steady 30 m/s, even on a boosting rival
+    k.s += k.v * dt; if (k.s < 2) k.life = 0;
+    if (tg) { const hk = tg.me ? 4.5 : k.owner.me ? 16 : 8; k.x += clamp(tg.x - k.x, -hk * dt, hk * dt); } const w = tget(T.W, k.s) / 2; k.x = clamp(k.x, -w, w);
     if (!T.gap[ti(k.s)]) k.y += (floorY(k.s, k.x) + .5 - k.y) * Math.min(1, dt * 12); if (k.s > T.N - 3) k.life = 0;
-    tpos(k.s, k.x, k.y, k.mesh.position); k.mesh.rotation.y = -tget(T.H, k.s); if (Math.random() < .5) trail(k.mesh.position, k.col, .3);
-    for (const r of racers) { if (r === k.owner || r.out > 0 || r.fin || Math.abs(r.y - k.y) > 1.6) continue; if (Math.abs(r.s - k.s) < 1.3 && Math.abs(r.x - k.x) < 1.1) { explode(k); hitRacer(k.owner, r, Math.sign(r.x - k.x) || (Math.random() < .5 ? -1 : 1), 'firework'); break; } }
+    tpos(k.s, k.x, k.y, k.mesh.position); k.mesh.rotation.y = -tget(T.H, k.s) + (k.back ? Math.PI : 0); if (Math.random() < .5) trail(k.mesh.position, k.col, .3);
+    for (const r of racers) { const mine = k.owner.me; if (r === k.owner || r.out > 0 || r.fin || Math.abs(r.y - k.y) > (mine ? 2.6 : 1.6)) continue; if (Math.abs(r.s - k.s) < (mine ? 1.6 : 1.3) && Math.abs(r.x - k.x) < (mine ? 1.45 : 1.1)) { explode(k); hitRacer(k.owner, r, Math.sign(r.x - k.x) || (Math.random() < .5 ? -1 : 1), 'firework'); break; } }
     if (!k.dead) for (const t of traffic) { if (t.dead) continue; if (Math.abs(t.s - k.s) < 1.3 && Math.abs(t.x - k.x) < 1.2) { explode(k); hitTraffic(t, k.owner); break; } }
     if (!k.dead && k.life <= 0) explode(k); }
   rockets = rockets.filter(k => { if (k.dead) { scene.remove(k.mesh); return false; } return true; });
@@ -1440,14 +1446,15 @@ function render(dt) {
     const f = new R.Vector3(Math.sin(cam.yaw), 0, -Math.cos(cam.yaw)), q = me.mesh.position, back = 5.6 + clamp(me.v - 18, 0, 20) * .06 + clamp((me.airT || 0) - .15, 0, .8) * 3;
     const tp = q.clone().addScaledVector(f, -back).add(new R.Vector3(0, 2.6 + Math.max(0, -T.P[ti(me.s)]) * 4, 0)), lk = tpos(me.s + 9, me.x * .5, floorY(me.s + 9, me.x * .5) + .2);
     const air = clamp((me.airT || 0) - .15, 0, .8); tp.y += air * 1.6; tp.y = Math.max(tp.y, floorY(Math.max(0, me.s - back), 0) + 2.4, floorY(Math.max(0, me.s - back * .5), 0) + 2); /* never dip under a hill behind the marble */
-    const lpC = T.loops.find(l => me.s > l.a - 6 && me.s < l.b + 4); let cr = 8;
+    const lpC = T.loops.find(l => me.s > l.a - 3 && me.s < l.b - 4); let cr = 8;
     // through a loop the camera rides along behind you, and turns upside down with the track
-    if (lpC) { const inL = me.s > lpC.a - 2 && me.s < lpC.b + 1, cs = me.s - (inL ? 3.8 : 5), ce = me.s + (inL ? 4 : 8), cx = me.x * .4; tp.copy(tpos(cs, cx, floorY(cs, cx) + (inL ? 1.75 : 2.4))); lk.copy(tpos(ce, me.x * .5, floorY(ce, me.x * .5) + .15)); const y0 = tget(T.Y, me.s); camUp.copy(tpos(me.s, 0, y0 + 1)).sub(tpos(me.s, 0, y0)).normalize(); cr = 12; cam.lpT = .9; }
+    if (lpC) { const y0 = tget(T.Y, me.s), nrm = tpos(me.s, 0, y0 + 1).sub(tpos(me.s, 0, y0)).normalize(), c = tpos(me.s, 0, floorY(me.s, 0)).addScaledVector(nrm, lpC.R * .75), hh = lpC.h;   // the middle of the loop where you are now
+      tp.copy(c).add(new R.Vector3(Math.cos(hh), 0, Math.sin(hh)).multiplyScalar(-3.6)); lk.copy(q).lerp(c, .15); camUp.set(0, 1, 0); cr = 14; cam.lpT = .8; }
     else { camUp.set(0, 1, 0); if (cam.lpT > 0) { cam.lpT -= dt; cr = 5; } }
-    camera.up.lerp(camUp, 1 - Math.exp(-dt * 9)).normalize();
+    camera.up.lerp(camUp, 1 - Math.exp(-dt * 6)).normalize();
     cam.pos.lerp(tp, 1 - Math.exp(-dt * cr)); cam.look.lerp(lk, 1 - Math.exp(-dt * (lpC ? 12 : 10))); camera.position.copy(cam.pos);
     if (shake > 0) camera.position.add(new R.Vector3(Math.random() - .5, Math.random() - .5, Math.random() - .5).multiplyScalar(shake * .5)); camera.lookAt(cam.look);
-    { const tr = T.F[ti(me.s)] === 'twist' ? -tget(T.bank, me.s) * .55 : 0; cam.roll = (cam.roll || 0) + (tr - (cam.roll || 0)) * Math.min(1, dt * 4); if (Math.abs(cam.roll) > .002) camera.rotateZ(cam.roll); }
+    { const tr = T.F[ti(me.s)] === 'twist' ? -tget(T.bank, me.s) * .65 : 0; cam.roll = (cam.roll || 0) + (tr - (cam.roll || 0)) * Math.min(1, dt * 4); if (Math.abs(cam.roll) > .002) camera.rotateZ(cam.roll); }
     const baseF = innerWidth < innerHeight ? 76 : 64; camera.fov += (baseF + clamp(me.v - 16, 0, 26) * .5 + (me.boostT > 0 ? 8 : 0) - camera.fov) * Math.min(1, dt * 4); camera.updateProjectionMatrix();
   }
   sky.position.copy(camera.position); clouds.position.set(camera.position.x * .9, (me ? me.y : 0) - 10, camera.position.z * .9);
@@ -1500,7 +1507,7 @@ window.__mr = { get st() { const rank = racers.length ? ranking() : []; return {
     for (const pw of T.powers) { for (const p of T.pegs.concat(T.bumpers)) if (Math.abs(pw.s - p.s) < 1.5 && Math.abs(pw.x - p.x) < 1.2) out.push('power-prop@' + pw.s); for (const d of T.dividers) if (pw.s > d[0] - 1 && pw.s < d[1] + 1 && Math.abs(pw.x) < 1) out.push('power-divider@' + pw.s); }
     for (const pd of T.pads) for (const p of T.pegs.concat(T.bumpers)) if (p.s > pd.s - .8 && p.s < pd.s + pd.len + .8 && Math.abs(pd.x - p.x) < .7 + p.r) out.push('pad-prop@' + pd.s);
     return out; },
-  trafficCheck:() => { let n = 0; for (const o of traffic) { if (o.dead) continue; for (const p of T.pegs.concat(T.bumpers)) if (Math.hypot(o.s - p.s, o.x - p.x) < TR + p.r) n++; for (const d of T.dividers) if (o.s > d[0] && o.s < d[1] && Math.abs(o.x) < TR) n++; for (const sp of T.spinners) if (Math.abs(o.s - sp.s) < sp.len) n++; } return n; }, useItem:() => useItem(me), give:k => { me.item = k; renderItem(); }, get ghost() { return { has:!!ghost, t:ghost && ghost.t, rec:ghostRec.length / 3, vis:ghostMesh.visible, pill:$('hGhost').textContent, saved:Object.keys(localStorage).filter(k => k.startsWith('marble-rush-ghost-')) }; }, wpos:(s, x = 0) => tpos(s, x, floorY(s, x)), get racers() { return racers; }, get loops() { return T.loops.map(l => ({ a:l.a, b:l.b, R:+l.R.toFixed(1), k:+l.k.toFixed(2) })); }, get items() { return { rockets:rockets.length, slicks:slicks.length, held:racers.map(r => r.item || ''), boxes:T.powers.filter(p => p.kind === 'box').length, stunned:racers.filter(r => r.stunT > 0).length }; }, get fight() { return me && { kos:me.kos, smashes:me.smashes, coins:me.coins, stun:me.stunT > 0, outs:me.outsN || 0, traffic:traffic.length, chaserGap:chaser.on ? Math.round(me.s - chaser.s) : null, warn:racers.filter(r => r.warnT > 0).length }; }, clear:(xz, y) => { CLEAR_XZ = xz; CLEAR_Y = y; }, tilt:{ get steer() { return tiltSteer; }, get roll() { return tiltRoll; }, on:v => { tiltOn = v; if (v) enableTilt(); }, feed:onOrient } };
+  trafficCheck:() => { let n = 0; for (const o of traffic) { if (o.dead) continue; for (const p of T.pegs.concat(T.bumpers)) if (Math.hypot(o.s - p.s, o.x - p.x) < TR + p.r) n++; for (const d of T.dividers) if (o.s > d[0] && o.s < d[1] && Math.abs(o.x) < TR) n++; for (const sp of T.spinners) if (Math.abs(o.s - sp.s) < sp.len) n++; } return n; }, useItem:() => useItem(me), give:k => { me.item = k; renderItem(); }, get ghost() { return { has:!!ghost, t:ghost && ghost.t, rec:ghostRec.length / 3, vis:ghostMesh.visible, pill:$('hGhost').textContent, saved:Object.keys(localStorage).filter(k => k.startsWith('marble-rush-ghost-')) }; }, wpos:(s, x = 0) => tpos(s, x, floorY(s, x)), get racers() { return racers; }, get camera() { return camera; }, get loops() { return T.loops.map(l => ({ a:l.a, b:l.b, R:+l.R.toFixed(1), k:+l.k.toFixed(2) })); }, get items() { return { rockets:rockets.length, slicks:slicks.length, held:racers.map(r => r.item || ''), boxes:T.powers.filter(p => p.kind === 'box').length, stunned:racers.filter(r => r.stunT > 0).length }; }, get fight() { return me && { kos:me.kos, smashes:me.smashes, coins:me.coins, stun:me.stunT > 0, outs:me.outsN || 0, traffic:traffic.length, chaserGap:chaser.on ? Math.round(me.s - chaser.s) : null, warn:racers.filter(r => r.warnT > 0).length }; }, clear:(xz, y) => { CLEAR_XZ = xz; CLEAR_Y = y; }, tilt:{ get steer() { return tiltSteer; }, get roll() { return tiltRoll; }, on:v => { tiltOn = v; if (v) enableTilt(); }, feed:onOrient } };
 </script>
 
 </body></html>
